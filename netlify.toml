@@ -1,0 +1,39 @@
+# VIP Leilões - Configuração Netlify
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  # Diretório de publicação (pasta com arquivos estáticos)
+  publish = "."
+  
+  # Comando de build (vazio para arquivos estáticos)
+  command = ""
+  
+  # Diretório functions para Serverless Functions
+  functions = "netlify/functions"
+
+# Configurações do servidor web
+[dev]
+  command = ""
+  port = 3000
+  target_port = 3000
+  auto_launch = false
+
+# Headers de segurança
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.supabase.co; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' https://cdnjs.cloudflare.com"
+
+# Configurações de contexto (variáveis de ambiente por ambiente)
+[context.production]
+  environment = { NODE_VERSION = "18" }
+
+[context.deploy-preview]
+  environment = { NODE_VERSION = "18" }
+
+[context.branch-deploy]
+  environment = { NODE_VERSION = "18" }

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Administrador - VIP Leilões</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                border-radius: 15px;
+            }
+
+            .login-header {
+                padding: 30px 20px;
+            }
+
+            .login-form {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>🔐 Painel Administrativo</h1>
+            <p>VIP Leilões - Acesso Restrito</p>
+        </div>
+
+        <div class="login-form">
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" placeholder="leonardoferreira.ginde10@gmail.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+                </div>
+
+                <button type="submit" class="btn-login" id="btnLogin">
+                    Entrar
+                </button>
+            </form>
+
+            <div id="loading" class="loading">
+                <div class="loading-spinner"></div>
+                <p>Autenticando...</p>
+            </div>
+
+            <div class="back-link">
+                <a href="pagina-inicial.html">← Voltar para a página inicial</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Credenciais do administrador (NÃO ALTERAR)
+        const ADMIN_CREDENTIALS = {
+            email: 'leonardoferreira.ginde10@gmail.com',
+            senha: 'Leo2026@'
+        };
+
+        // Elementos do DOM
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const senhaInput = document.getElementById('senha');
+        const btnLogin = document.getElementById('btnLogin');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const loading = document.getElementById('loading');
+
+        // Função para mostrar mensagem de erro
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+
+        // Função para mostrar mensagem de sucesso
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+
+        // Função para esconder mensagens
+        function hideMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+
+        // Função para mostrar loading
+        function showLoading(show) {
+            loading.style.display = show ? 'block' : 'none';
+            btnLogin.style.display = show ? 'none' : 'block';
+        }
+
+        // Função para fazer login via Supabase
+        async function fazerLogin(email, senha) {
+            // Verificar se é administrador
+            const adminResult = await SupabaseAPI.verificarAdmin(email, senha);
+            
+            if (adminResult.success) {
+                // Salvar sessão do administrador
+                const adminSession = {
+                    email: email,
+                    loginTime: new Date().toISOString(),
+                    isAdmin: true
+                };
+                localStorage.setItem('adminSession', JSON.stringify(adminSession));
+                
+                // Também salvar como usuário logado para que o site reconheça
+                localStorage.setItem('vip_logado', 'true');
+                localStorage.setItem('vip_nickname', 'Administrador');
+                localStorage.setItem('vip_admin', 'true');
+                
+                return adminSession;
+            }
+            
+            // Se não for admin, tentar login como usuário comum
+            try {
+                const usuario = await SupabaseAPI.fazerLogin(email, senha);
+                
+                // Salvar sessão do usuário
+                const userSession = {
+                    email: email,
+                    loginTime: new Date().toISOString(),
+                    isAdmin: false
+                };
+                localStorage.setItem('adminSession', JSON.stringify(userSession));
+                localStorage.setItem('vip_logado', 'true');
+                localStorage.setItem('vip_nickname', usuario.nome || 'Usuário');
+                localStorage.setItem('vip_admin', 'false');
+                
+                return userSession;
+            } catch (error) {
+                throw new Error('E-mail ou senha incorretos');
+            }
+        }
+
+        // Event listener para o formulário
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideMessages();
+
+            const email = emailInput.value.trim();
+            const senha = senhaInput.value.trim();
+
+            if (!email || !senha) {
+                showError('Por favor, preencha todos os campos');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                await fazerLogin(email, senha);
+                showSuccess('Login realizado com sucesso! Redirecionando...');
+
+                // Redirecionar para o painel administrativo
+                setTimeout(() => {
+                    window.location.href = 'admin-painel.html';
+                }, 1500);
+            } catch (error) {
+                showError(error.message);
+                showLoading(false);
+            }
+        });
+
+        // Verificar se já está logado
+        window.addEventListener('DOMContentLoaded', () => {
+            const adminSession = localStorage.getItem('adminSession');
+            if (adminSession) {
+                const session = JSON.parse(adminSession);
+                if (session.isAdmin) {
+                    window.location.href = 'admin-painel.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

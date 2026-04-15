@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="faviconvpi.webp" />
+    <title>CADASTRO | VIP Leilões</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="supabase-config.js"></script>
+    <style>
+        body { background-color: #f0f2f0; font-family: 'Segoe UI', sans-serif; color: #707b89; }
+        .main-card { background: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 620px; min-height: 420px; padding: 40px; }
+        .stepper-container { background: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; width: 100%; max-width: 950px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        
+        .input-vip { border: none; border-bottom: 1px solid #ccc; width: 100%; padding: 8px 0; outline: none; font-size: 15px; color: #444; margin-bottom: 20px; transition: border-color 0.3s; }
+        .input-vip:focus { border-bottom: 2px solid #335582; }
+        .label-vip { font-size: 12px; color: #a0a0a0; font-weight: 600; text-transform: uppercase; }
+        
+        .btn-prox { background-color: #335582; color: white; padding: 12px 40px; border-radius: 10px; font-weight: 700; text-transform: uppercase; transition: opacity 0.3s; }
+        .btn-prox:hover { opacity: 0.9; cursor: pointer; }
+        .btn-prox:disabled { background-color: #a0a0a0; cursor: not-allowed; }
+        
+        .btn-voltar { background-color: #bcbcbc; color: white; padding: 12px 30px; border-radius: 10px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        
+        .circle { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e9ecef; color: #adb5bd; font-weight: bold; transition: 0.3s; }
+        .circle.active { background: #fbbf24; color: white; transform: scale(1.1); }
+        .circle.done { background: #2b4c7e; color: white; }
+        .line { height: 4px; width: 80px; background: #e9ecef; border-radius: 10px; overflow: hidden; }
+        .line-fill { height: 100%; background: #2b4c7e; width: 0%; transition: width 0.4s ease-in-out; }
+
+        .hidden { display: none; }
+        .error-input { border-bottom-color: #ef4444 !important; }
+        
+        /* Estilo para a caixa de termos do print */
+        .terms-box { height: 250px; overflow-y: scroll; border: 1px solid #e2e8f0; padding: 20px; border-radius: 4px; font-size: 13px; line-height: 1.6; color: #4b5563; }
+        .terms-box::-webkit-scrollbar { width: 6px; }
+        .terms-box::-webkit-scrollbar-thumb { background: #335582; border-radius: 10px; }
+
+        .upload-slot { border: 2px dashed #e2e8f0; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-slot.active { border-color: #10b981; background: #f0fdf4; }
+
+        .footer-box{display:flex;align-items:center;gap:20px;background:#00c3ff;padding:12px 20px;border-radius:6px;width:fit-content; margin: 30px auto;}
+        .footer-box img{height:35px; filter: brightness(0) invert(1);}
+    </style>
+</head>
+<body class="flex flex-col items-center py-6 px-4">
+
+    <div class="mb-8"><img src="logovip26.svg" class="h-12" alt="Logo VIP"></div>
+
+    <div class="stepper-container">
+        <div id="c1" class="circle active">1</div>
+        <div class="line"><div id="f1" class="line-fill"></div></div>
+        <div id="c2" class="circle">2</div>
+        <div class="line"><div id="f2" class="line-fill"></div></div>
+        <div id="c3" class="circle">3</div>
+        <div class="line"><div id="f3" class="line-fill"></div></div>
+        <div id="c4" class="circle">4</div>
+    </div>
+
+    <div class="main-card">
+        <div id="s1" class="step-content">
+            <h2 class="text-[#2b4c7e] text-2xl font-bold mb-1">Dados Pessoais</h2>
+            <p class="text-gray-400 mb-10 text-sm">Selecione o tipo de cadastro:</p>
+            <div class="grid grid-cols-1 gap-4">
+                <div onclick="selectType('PF')" class="border-2 border-gray-100 rounded-xl p-5 flex items-center gap-6 cursor-pointer hover:border-blue-200">
+                    <div class="bg-blue-100 p-3 rounded-full text-blue-800"><i class="fas fa-user"></i></div>
+                    <span class="font-bold">Pessoa Física</span>
+                </div>
+                <div onclick="selectType('PJ')" class="border-2 border-gray-100 rounded-xl p-5 flex items-center gap-6 cursor-pointer hover:border-blue-200">
+                    <div class="bg-blue-100 p-3 rounded-full text-blue-800"><i class="fas fa-building"></i></div>
+                    <span class="font-bold">Pessoa Jurídica</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="s1-5" class="step-content hidden">
+            <h2 class="text-[#2b4c7e] text-2xl font-bold mb-1">Identificação</h2>
+            <div class="max-w-md mt-8">
+                <label class="label-vip" id="label-doc">CPF *</label>
+                <input type="text" id="main_doc" class="input-vip required" placeholder="000.000.000-00" oninput="maskDoc(this)" onblur="validarDoc()">
+            </div>
+            <div class="flex gap-4 mt-12">
+                <button onclick="goTo(1)" class="btn-voltar">VOLTAR</button>
+                <button onclick="validateAndGo(2)" class="btn-prox">PRÓXIMO</button>
+            </div>
+        </div>
+
+        <div id="s2" class="step-content hidden">
+            <h2 class="text-[#2b4c7e] text-2xl font-bold mb-1">Dados de Contato</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                <div class="col-span-1"><label class="label-vip">Documento</label><input type="text" id="doc_readonly" class="input-vip bg-gray-50 text-gray-400" readonly></div>
+                <div class="col-span-1"><label class="label-vip">Apelido *</label><input type="text" id="apelido" class="input-vip required"></div>
+                
+                <!-- Campos para Pessoa Jurídica -->
+                <div id="campos-pj" class="hidden md:col-span-2">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                        <div><label class="label-vip">Razão Social *</label><input type="text" id="razao_social" class="input-vip"></div>
+                        <div><label class="label-vip">Nome Fantasia</label><input type="text" id="nome_fantasia" class="input-vip"></div>
+                        <div><label class="label-vip">Inscrição Estadual</label><input type="text" id="inscricao_estadual" class="input-vip"></div>
+                        <div><label class="label-vip">Inscrição Municipal</label><input type="text" id="inscricao_municipal" class="input-vip"></div>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-2"><label class="label-vip" id="label-nome">Nome Completo *</label><input type="text" id="nome_completo" class="input-vip required"></div>
+                <div><label class="label-vip">Celular / WhatsApp *</label><input type="text" maxlength="15" class="input-vip required" placeholder="(00) 00000-0000" oninput="maskPhone(this)"></div>
+                <div><label class="label-vip">Telefone Fixo</label><input type="text" maxlength="14" class="input-vip" placeholder="(00) 0000-0000" oninput="maskPhone(this)"></div>
+                <div><label class="label-vip">E-mail *</label><input type="email" id="email" class="input-vip required"></div>
+                <div><label class="label-vip">Confirmar E-mail *</label><input type="email" id="email_conf" class="input-vip required"></div>
+                <div><label class="label-vip">Senha *</label><input type="password" id="senha" class="input-vip required"></div>
+                <div><label class="label-vip">Confirmar Senha *</label><input type="password" id="senha_conf" class="input-vip required"></div>
+            </div>
+            <div class="flex gap-4 mt-8">
+                <button onclick="goTo(1.5)" class="btn-voltar">VOLTAR</button>
+                <button onclick="validateAndGo(3)" class="btn-prox">PRÓXIMO</button>
+            </div>
+        </div>
+
+        <div id="s3" class="step-content hidden">
+            <h2 class="text-[#2b4c7e] text-2xl font-bold mb-1">Endereço</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 mt-6">
+                <div><label class="label-vip">CEP *</label><input type="text" id="cep" maxlength="9" class="input-vip required" placeholder="00000-000" oninput="maskCEP(this)" onblur="buscarEndereco(this.value)"></div>
+                <div><label class="label-vip">Rua *</label><input type="text" id="rua" class="input-vip required"></div>
+                <div><label class="label-vip">Número *</label><input type="text" id="numero" class="input-vip required"></div>
+                <div><label class="label-vip">Bairro *</label><input type="text" id="bairro" class="input-vip required"></div>
+                <div><label class="label-vip">Cidade *</label><input type="text" id="cidade" class="input-vip required"></div>
+                <div><label class="label-vip">UF *</label><input type="text" id="uf" maxlength="2" class="input-vip required"></div>
+            </div>
+            <div class="flex gap-4 mt-12">
+                <button onclick="goTo(2)" class="btn-voltar">VOLTAR</button>
+                <button onclick="validateAndGo(3.2)" class="btn-prox">PRÓXIMO</button>
+            </div>
+        </div>
+
+        <div id="s3-2" class="step-content hidden">
+            <h2 class="text-[#2b4c7e] text-xl font-bold mb-1">Termos e condições (Arrematante)</h2>
+            <p class="text-gray-400 text-xs mb-6">Para prosseguir, é necessário seu aceite nos Termos e Condições abaixo.</p>
+            
+            <div class="terms-box" id="termsBox">
+                <p class="text-center font-bold mb-4">TERMOS DE USO – GRUPO VIP</p>
+                <p class="mb-4">Para sua segurança, informamos ser indispensável a leitura e concordância dos termos de uso que estabelecem as condições para participação dos leilões.</p>
+                <p class="mb-4">Nosso compromisso com a privacidade visa garantir a proteção dos dados pessoais e segurança das informações, em conformidade com a Lei nº 13.709 de 14 de agosto de 2018, denominada Lei Geral de Proteção de Dados Pessoais (LGPD). Os dados informados pelas pessoas cadastradas neste site são criptografados, sigilosos, e restritos ao uso interno da empresa. Não serão fornecidos nem compartilhados com terceiros.</p>
+                <p class="font-bold mb-2">DO CADASTRO</p>
+                <p class="mb-4">Aos interessados em participar dos leilões, é necessário o cadastro prévio em uma das empresas ou parceiros do Grupo VIP, com o prazo mínimo de 24 horas antes do leilão; preenchimento dos campos necessários, envio da documentação exigida, aceitação e concordância das regras contidas neste termo. O interessado que efetuar o cadastramento no site deve ser maior de 18 anos, possuir capacidade, legitimidade e assumir todas as responsabilidades e obrigações constantes nos editais. A participação de maiores de 16 anos emancipados também está permitida.</p>
+                <p>Ao se cadastrar, o usuário deverá criar um login e uma senha pessoal e intransferível, sendo o único responsável por qualquer atividade realizada com sua conta.</p>
+            </div>
+
+            <div class="mt-6 flex items-start gap-3">
+                <input type="checkbox" id="checkTerms" class="mt-1" disabled>
+                <div>
+                    <label for="checkTerms" class="text-sm font-semibold text-gray-600">Declaro que li e concordo com as condições acima.</label>
+                    <p class="text-[10px] text-gray-400">Leia o texto acima até o final para poder marcar o aceite.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-10">
+                <button onclick="goTo(3)" class="btn-voltar">VOLTAR</button>
+                <button onclick="checkAceite()" class="btn-prox">ENVIAR</button>
+            </div>
+        </div>
+
+        <div id="s3-5" class="step-content hidden">
+            <h2 class="text-[#2b4c7e] text-2xl font-bold mb-1">Dados e Fotos</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 mb-6 mt-6">
+                <div><label class="label-vip">RG / Órgão Emissor *</label><input type="text" id="rg_input" class="input-vip required" placeholder="00.000.000-0"></div>
+                <div><label class="label-vip">Data de Nascimento *</label><input type="text" id="nascimento_input" class="input-vip required" placeholder="DD/MM/AAAA" oninput="maskDate(this)"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="box-frente" class="upload-slot" onclick="document.getElementById('file-frente').click()">
+                    <i class="fas fa-id-card text-2xl text-blue-900 mb-2"></i>
+                    <p id="label-frente" class="text-[10px] font-bold text-gray-400 uppercase">Frente do Documento</p>
+                    <input type="file" id="file-frente" class="hidden" accept="image/*" onchange="handleFile(this, 'frente')">
+                </div>
+                <div id="box-verso" class="upload-slot" onclick="document.getElementById('file-verso').click()">
+                    <i class="fas fa-id-card text-2xl text-blue-900 mb-2 opacity-50"></i>
+                    <p id="label-verso" class="text-[10px] font-bold text-gray-400 uppercase">Verso do Documento</p>
+                    <input type="file" id="file-verso" class="hidden" accept="image/*" onchange="handleFile(this, 'verso')">
+                </div>
+            </div>
+            
+            <div class="flex gap-4 mt-12">
+                <button onclick="goTo(3.2)" class="btn-voltar">VOLTAR</button>
+                <button onclick="finalizarCadastro()" class="btn-prox w-full" id="btn-finish">FINALIZAR CADASTRO</button>
+            </div>
+        </div>
+
+        <div id="s4" class="step-content hidden text-center">
+            <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-check text-2xl text-green-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-[#2b4c7e]">Solicitação Enviada!</h2>
+            <p class="text-gray-500 mt-4 text-sm">Seu cadastro foi enviado para análise.</p>
+            
+            <div class="mt-8">
+                <p class="text-gray-500 text-sm mb-4">Para testar agora, faça login:</p>
+                <button onclick="fazerLoginAgora()" class="bg-[#00C3FF] text-white px-8 py-3 rounded-full font-semibold hover:bg-[#00a3d9] transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Entrar Agora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-box">
+            <img src="lg-grupovip-branco1cadastro.webp" alt="P1">
+            <img src="lg-vip-branco2cadastro.webp" alt="P2">
+            <img src="lg-leilaovip-branco3cadastro.webp" alt="P3">
+        </div>
+    </footer>
+
+    <script>
+        let tipoUsuario = 'PF';
+
+        function selectType(t) {
+            tipoUsuario = t;
+            document.getElementById('label-doc').innerText = t === 'PF' ? 'CPF *' : 'CNPJ *';
+            document.getElementById('main_doc').placeholder = t === 'PF' ? '000.000.000-00' : '00.000.000/0000-00';
+            
+            // Mostrar/ocultar campos de Pessoa Jurídica
+            const camposPJ = document.getElementById('campos-pj');
+            const labelNome = document.getElementById('label-nome');
+            if (t === 'PJ') {
+                camposPJ.classList.remove('hidden');
+                labelNome.innerText = 'Nome do Responsável *';
+            } else {
+                camposPJ.classList.add('hidden');
+                labelNome.innerText = 'Nome Completo *';
+            }
+            
+            goTo(1.5);
+        }
+
+        // Validação de CPF
+        function validarCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            if (cpf.length !== 11) return false;
+            if (/^(\d)\1+$/.test(cpf)) return false;
+            let soma = 0, resto;
+            for (let i = 1; i <= 9; i++) soma += parseInt(cpf.substring(i-1, i)) * (11 - i);
+            resto = (soma * 10) % 11;
+            if (resto === 10 || resto === 11) resto = 0;
+            if (resto !== parseInt(cpf.substring(9, 10))) return false;
+            soma = 0;
+            for (let i = 1; i <= 10; i++) soma += parseInt(cpf.substring(i-1, i)) * (12 - i);
+            resto = (soma * 10) % 11;
+            if (resto === 10 || resto === 11) resto = 0;
+            return resto === parseInt(cpf.substring(10, 11));
+        }
+
+        // Validação de CNPJ
+        function validarCNPJ(cnpj) {
+            cnpj = cnpj.replace(/\D/g, '');
+            if (cnpj.length !== 14) return false;
+            if (/^(\d)\1+$/.test(cnpj)) return false;
+            // Validação simplificada do CNPJ
+            let soma = 0, peso = 2;
+            for (let i = 11; i >= 0; i--) {
+                soma += parseInt(cnpj.charAt(i)) * peso;
+                peso = peso === 9 ? 2 : peso + 1;
+            }
+            let dv1 = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+            if (dv1 !== parseInt(cnpj.charAt(12))) return false;
+            soma = 0;
+            peso = 2;
+            for (let i = 12; i >= 0; i--) {
+                soma += parseInt(cnpj.charAt(i)) * peso;
+                peso = peso === 9 ? 2 : peso + 1;
+            }
+            let dv2 = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+            return dv2 === parseInt(cnpj.charAt(13));
+        }
+
+        // Máscaras
+        function maskDoc(i) {
+            let v = i.value.replace(/\D/g, '');
+            if (tipoUsuario === 'PF') v = v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            else v = v.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+            i.value = v;
+        }
+
+        // Validação em tempo real do documento
+        function validarDoc() {
+            const doc = document.getElementById('main_doc').value;
+            const input = document.getElementById('main_doc');
+            if (tipoUsuario === 'PF') {
+                if (doc.replace(/\D/g, '').length === 11) {
+                    if (!validarCPF(doc)) {
+                        input.classList.add('error-input');
+                        return false;
+                    }
+                }
+            } else {
+                if (doc.replace(/\D/g, '').length === 14) {
+                    if (!validarCNPJ(doc)) {
+                        input.classList.add('error-input');
+                        return false;
+                    }
+                }
+            }
+            input.classList.remove('error-input');
+            return true;
+        }
+        function maskPhone(i) { i.value = i.value.replace(/\D/g, '').replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d)(\d{4})$/, "$1-$2"); }
+        function maskCEP(i) { i.value = i.value.replace(/\D/g, '').replace(/(\d{5})(\d)/, "$1-$2"); }
+        function maskDate(i) { i.value = i.value.replace(/\D/g, '').replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2"); }
+
+        // Lógica de Scroll dos Termos
+        const termsBox = document.getElementById('termsBox');
+        termsBox.addEventListener('scroll', () => {
+            if (termsBox.scrollHeight - termsBox.scrollTop <= termsBox.clientHeight + 1) {
+                document.getElementById('checkTerms').disabled = false;
+            }
+        });
+
+        function checkAceite() {
+            if (document.getElementById('checkTerms').checked) {
+                goTo(3.5);
+            } else {
+                alert("Você precisa ler e aceitar os termos para continuar.");
+            }
+        }
+
+        async function buscarEndereco(cep) {
+            const v = cep.replace(/\D/g, '');
+            if (v.length !== 8) return;
+            try {
+                const res = await fetch(`https://viacep.com.br/ws/${v}/json/`);
+                const data = await res.json();
+                if(!data.erro) {
+                    document.getElementById('rua').value = data.logradouro;
+                    document.getElementById('bairro').value = data.bairro;
+                    document.getElementById('cidade').value = data.localidade;
+                    document.getElementById('uf').value = data.uf;
+                }
+            } catch (e) {}
+        }
+
+        function validateAndGo(next) {
+            const current = document.querySelector('.step-content:not(.hidden)');
+            const fields = current.querySelectorAll('.required');
+            let ok = true;
+            fields.forEach(f => {
+                if (!f.value.trim()) { f.classList.add('error-input'); ok = false; }
+                else { f.classList.remove('error-input'); }
+            });
+            if (ok) goTo(next);
+        }
+
+        function goTo(step) {
+            document.querySelectorAll('.step-content').forEach(s => s.classList.add('hidden'));
+            if (step === 1) document.getElementById('s1').classList.remove('hidden');
+            else if (step === 1.5) document.getElementById('s1-5').classList.remove('hidden');
+            else if (step === 2) {
+                document.getElementById('doc_readonly').value = document.getElementById('main_doc').value;
+                document.getElementById('s2').classList.remove('hidden');
+            }
+            else if (step === 3) document.getElementById('s3').classList.remove('hidden');
+            else if (step === 3.2) document.getElementById('s3-2').classList.remove('hidden');
+            else if (step === 3.5) document.getElementById('s3-5').classList.remove('hidden');
+            else if (step === 4) document.getElementById('s4').classList.remove('hidden');
+            
+            updateStepper(Math.floor(step), (step % 1 !== 0 ? 50 : 0));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateStepper(s, fill) {
+            for(let i=1; i<=4; i++) {
+                const c = document.getElementById('c'+i);
+                const f = document.getElementById('f'+i);
+                c.className = "circle" + (i < s ? " done" : (i === s ? " active" : ""));
+                if(f) f.style.width = (i < s) ? "100%" : (i === s ? fill+"%" : "0%");
+            }
+        }
+
+        function handleFile(input, side) {
+            if (input.files[0]) {
+                document.getElementById('box-' + side).classList.add('active');
+                document.getElementById('label-' + side).innerText = "✓ SELECIONADO";
+                document.getElementById('label-' + side).style.color = "#10b981";
+            }
+        }
+
+        function finalizarCadastro() {
+            // Salvar o apelido no localStorage para ser usado no login
+            const apelidoInput = document.getElementById('apelido');
+            if (apelidoInput && apelidoInput.value) {
+                localStorage.setItem('vip_cadastro_apelido', apelidoInput.value);
+            }
+            
+            const btn = document.getElementById('btn-finish');
+            btn.innerText = "ENVIANDO...";
+            btn.disabled = true;
+            setTimeout(() => goTo(4), 2000);
+        }
+        
+        function fazerLoginAgora() {
+            // Faz login automático após cadastro
+            const apelidoInput = document.getElementById('apelido');
+            let nickname = 'Usuário';
+            
+            if (apelidoInput && apelidoInput.value) {
+                nickname = apelidoInput.value;
+                localStorage.setItem('vip_cadastro_apelido', nickname);
+            }
+            
+            // Salva o estado de login
+            localStorage.setItem('vip_logado', 'true');
+            localStorage.setItem('vip_nickname', nickname);
+            
+            // Redireciona para a página inicial
+            window.location.href = 'pagina-inicial.html';
+        }
+    </script>
+</body>
+</html>

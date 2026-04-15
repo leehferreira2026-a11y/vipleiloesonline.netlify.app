@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Arquivos bloqueados
+Disallow: /netlify/
+Disallow: /.netlify/
+Disallow: /admin-painel.html
+Disallow: /admin-login.html
+
+# Arquivos do site
+Sitemap: https://vipleiloesonline.netlify.app/sitemap.xml

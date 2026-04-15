@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="faviconvpi.webp">
+  <title>Recuperar Senha - VIP Leilões</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { background-color: #f0f2f0; font-family: 'Segoe UI', sans-serif; }
+    .main-card { background: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 450px; padding: 40px; }
+    .input-vip { border: none; border-bottom: 1px solid #ccc; width: 100%; padding: 12px 0; outline: none; font-size: 15px; color: #444; transition: border-color 0.3s; }
+    .input-vip:focus { border-bottom: 2px solid #335582; }
+    .btn-recuperar { background-color: #335582; color: white; padding: 14px 40px; border-radius: 10px; font-weight: 700; width: 100%; transition: opacity 0.3s; }
+    .btn-recuperar:hover { opacity: 0.9; }
+    .link-voltar { color: #335582; text-decoration: underline; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen py-10 px-4">
+  <div class="mb-8">
+    <img src="logovip26.svg" class="h-12" alt="Logo VIP">
+  </div>
+
+  <div class="main-card">
+    <div class="text-center mb-8">
+      <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-lock-reset text-2xl text-blue-900"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-[#2b4c7e]">Recuperar Senha</h2>
+      <p class="text-gray-500 text-sm mt-2">Digite seu email para receber o link de recuperação</p>
+    </div>
+
+    <form id="recuperarForm" onsubmit="recuperarSenha(event)">
+      <label class="text-sm text-gray-700 font-semibold">E-mail cadastrado</label>
+      <input type="email" id="email" class="input-vip" placeholder="seu@email.com" required>
+      
+      <div class="mt-6">
+        <button type="submit" class="btn-recuperar" id="btnEnviar">
+          <i class="fas fa-paper-plane mr-2"></i>
+          Enviar Link de Recuperação
+        </button>
+      </div>
+    </form>
+
+    <div id="mensagemSucesso" class="hidden text-center mt-6 p-4 bg-green-100 rounded-lg">
+      <i class="fas fa-check-circle text-green-600 text-2xl mb-2"></i>
+      <p class="text-green-700 font-semibold">Email enviado!</p>
+      <p class="text-green-600 text-sm mt-1">Verifique sua caixa de entrada ou spam</p>
+    </div>
+
+    <div id="mensagemErro" class="hidden text-center mt-6 p-4 bg-red-100 rounded-lg">
+      <i class="fas fa-exclamation-circle text-red-600 text-2xl mb-2"></i>
+      <p class="text-red-700 font-semibold" id="textoErro">Erro ao enviar email</p>
+    </div>
+
+    <div class="text-center mt-6 pt-6 border-t border-gray-200">
+      <a href="entrar.html" class="link-voltar">
+        <i class="fas fa-arrow-left mr-2"></i>
+        Voltar para Login
+      </a>
+    </div>
+  </div>
+
+  <footer class="mt-8 text-center text-gray-400 text-xs">
+    <p>VIP Leilões &copy; 2024</p>
+  </footer>
+
+  <script>
+    async function recuperarSenha(event) {
+      event.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const btn = document.getElementById('btnEnviar');
+      const msgSucesso = document.getElementById('mensagemSucesso');
+      const msgErro = document.getElementById('mensagemErro');
+      const textoErro = document.getElementById('textoErro');
+      
+      // Ocultar mensagens anteriores
+      msgSucesso.classList.add('hidden');
+      msgErro.classList.add('hidden');
+      
+      // Mostrar carregamento
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Enviando...';
+      
+      try {
+        // Busca usuário pelo email
+        const usuarios = await SupabaseAPI.buscarUsuarioPorEmail(email);
+        
+        if (usuarios.length === 0) {
+          textoErro.innerText = 'Email não encontrado. Verifique e tente novamente.';
+          msgErro.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Enviar Link de Recuperação';
+          return;
+        }
+        
+        // simulation de envio de email
+        // Nota: Para implementar realmente, você precisaria de um servidor de email
+        // ou serviço como SendGrid, Mailgun, etc.
+        
+        // Por agora, apenas simulamos o sucesso
+        console.log('Simulando envio de email de recuperação para:', email);
+        
+        // Mostrar sucesso
+        document.getElementById('recuperarForm').classList.add('hidden');
+        msgSucesso.classList.remove('hidden');
+        
+      } catch (err) {
+        console.error('Erro:', err);
+        textoErro.innerText = err.message || 'Erro ao processar solicitação';
+        msgErro.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Enviar Link de Recuperação';
+      }
+    }
+  </script>
+</body>
+</html>

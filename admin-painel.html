@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - VIP Leilões</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-info {
+            text-align: right;
+        }
+
+        .admin-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Sidebar */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            padding: 20px 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 25px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #f0f4ff;
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        .sidebar-menu a.active {
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-card .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+            color: #666;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        /* Forms */
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-container h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        /* Payment Info */
+        .payment-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .payment-info h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .payment-info p {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .payment-info strong {
+            color: #333;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 10px 0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0 10px;
+            }
+
+            .sidebar-menu li {
+                margin-bottom: 0;
+                margin-right: 10px;
+            }
+
+            .sidebar-menu a {
+                padding: 10px 15px;
+                white-space: nowrap;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>🔐 Painel Administrativo</h1>
+        <div class="header-right">
+            <a href="pagina-inicial.html" class="btn-logout" style="background: #28a745; text-decoration: none;">🌐 Acessar Site</a>
+            <div class="admin-info">
+                <p id="adminEmail">admin@vipleiloes.com</p>
+                <p style="font-size: 12px; opacity: 0.7;">Administrador</p>
+            </div>
+            <button class="btn-logout" onclick="logout()">Sair</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" onclick="showSection('dashboard')">📊 Dashboard</a></li>
+                <li><a href="#" onclick="showSection('usuarios')">👥 Usuários</a></li>
+                <li><a href="#" onclick="showSection('lances')">💰 Lances</a></li>
+                <li><a href="#" onclick="showSection('pagamentos')">💳 Pagamentos</a></li>
+                <li><a href="#" onclick="showSection('configuracoes')">⚙️ Configurações</a></li>
+                <li style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;"><a href="pagina-inicial.html" style="background: #d4edda; color: #155724; font-weight: 600;">🌐 Acessar Site</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <h1 class="page-title">Dashboard</h1>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon">👥</div>
+                        <h3>Total de Usuários</h3>
+                        <div class="value" id="totalUsuarios">0</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="icon">💰</div>
+                        <h3>Lances Realizados</h3>
+                        <div class="value" id="totalLances">0</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="icon">🏆</div>
+                        <h3>Lances Arrematados</h3>
+                        <div class="value" id="totalArrematados">0</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="icon">💵</div>
+                        <h3>Total em Lances</h3>
+                        <div class="value" id="totalValor">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Últimos Lances</h2>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuário</th>
+                                <th>Veículo</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaUltimosLances">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <div class="icon">📭</div>
+                                    <h3>Nenhum lance realizado</h3>
+                                    <p>Os lances aparecerão aqui quando os usuários começarem a participar</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Usuários Section -->
+            <section id="usuarios" class="section" style="display: none;">
+                <h1 class="page-title">Gerenciamento de Usuários</h1>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Usuários Cadastrados</h2>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th>Data de Cadastro</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaUsuarios">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="icon">👥</div>
+                                    <h3>Nenhum usuário cadastrado</h3>
+                                    <p>Os usuários aparecerão aqui quando se cadastrarem no sistema</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Lances Section -->
+            <section id="lances" class="section" style="display: none;">
+                <h1 class="page-title">Monitoramento de Lances</h1>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Todos os Lances</h2>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuário</th>
+                                <th>Veículo</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaLances">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <div class="icon">💰</div>
+                                    <h3>Nenhum lance realizado</h3>
+                                    <p>Os lances aparecerão aqui quando os usuários começarem a participar</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Pagamentos Section -->
+            <section id="pagamentos" class="section" style="display: none;">
+                <h1 class="page-title">Sistema de Pagamento via TED</h1>
+
+                <div class="alert alert-success" id="alertPagamento"></div>
+
+                <div class="form-container">
+                    <h2>📋 Dados Bancários do Recebedor</h2>
+                    <form id="formDadosBancarios">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titular">Nome do Titular</label>
+                                <input type="text" id="titular" name="titular" placeholder="Nome completo" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cpfCnpj">CPF/CNPJ</label>
+                                <input type="text" id="cpfCnpj" name="cpfCnpj" placeholder="000.000.000-00" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="banco">Banco</label>
+                                <input type="text" id="banco" name="banco" placeholder="Nome do banco" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="agencia">Agência</label>
+                                <input type="text" id="agencia" name="agencia" placeholder="0000" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="conta">Conta</label>
+                                <input type="text" id="conta" name="conta" placeholder="00000-0" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Salvar Dados Bancários</button>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Pagamentos Pendentes</h2>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuário</th>
+                                <th>Veículo</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaPagamentos">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="icon">💳</div>
+                                    <h3>Nenhum pagamento pendente</h3>
+                                    <p>Os pagamentos aparecerão aqui quando houver lances arrematados</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Configurações Section -->
+            <section id="configuracoes" class="section" style="display: none;">
+                <h1 class="page-title">Configurações</h1>
+
+                <div class="form-container">
+                    <h2>🔐 Alterar Credenciais do Administrador</h2>
+                    <form id="formConfiguracoes">
+                        <div class="form-group">
+                            <label for="novoEmail">Novo E-mail</label>
+                            <input type="email" id="novoEmail" name="novoEmail" placeholder="admin@vipleiloes.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="novaSenha">Nova Senha</label>
+                            <input type="password" id="novaSenha" name="novaSenha" placeholder="Nova senha">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmarSenha">Confirmar Nova Senha</label>
+                            <input type="password" id="confirmarSenha" name="confirmarSenha" placeholder="Confirmar senha">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Detalhes do Lance -->
+    <div id="modalLance" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalhes do Lance</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // CONFIGURAÇÕES E VARIÁVEIS GLOBAIS
+        // ========================================
+
+        // Credenciais do administrador (podem ser alteradas)
+        let adminCredentials = {
+            email: 'admin@vipleiloes.com',
+            senha: 'admin123'
+        };
+
+        // Dados bancários do recebedor
+        let dadosBancarios = {
+            titular: '',
+            cpfCnpj: '',
+            banco: '',
+            agencia: '',
+            conta: ''
+        };
+
+        // ========================================
+        // FUNÇÕES DE ARMAZENAMENTO LOCAL
+        // ========================================
+
+        // Função para salvar dados no localStorage
+        function salvarDados(chave, dados) {
+            localStorage.setItem(chave, JSON.stringify(dados));
+        }
+
+        // Função para carregar dados do localStorage
+        function carregarDados(chave) {
+            const dados = localStorage.getItem(chave);
+            return dados ? JSON.parse(dados) : null;
+        }
+
+        // Função para inicializar dados
+        function inicializarDados() {
+            // Carregar credenciais salvas
+            const credenciaisSalvas = carregarDados('adminCredentials');
+            if (credenciaisSalvas) {
+                adminCredentials = credenciaisSalvas;
+            }
+
+            // Carregar dados bancários salvos
+            const dadosBancariosSalvos = carregarDados('dadosBancarios');
+            if (dadosBancariosSalvos) {
+                dadosBancarios = dadosBancariosSalvos;
+                preencherFormularioBancario();
+            }
+
+            // Carregar usuários
+            const usuarios = carregarDados('usuarios') || [];
+            atualizarTabelaUsuarios(usuarios);
+
+            // Carregar lances
+            const lances = carregarDados('lances') || [];
+            atualizarTabelaLances(lances);
+            atualizarDashboard(lances, usuarios);
+            atualizarPagamentos(lances);
+        }
+
+        // ========================================
+        // FUNÇÕES DE NAVEGAÇÃO
+        // ========================================
+
+        // Função para mostrar seção
+        function showSection(sectionId) {
+            // Esconder todas as seções
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Mostrar seção selecionada
+            document.getElementById(sectionId).style.display = 'block';
+
+            // Atualizar menu ativo
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            event.target.classList.add('active');
+        }
+
+        // ========================================
+        // FUNÇÕES DE USUÁRIOS
+        // ========================================
+
+        // Função para atualizar tabela de usuários
+        function atualizarTabelaUsuarios(usuarios) {
+            const tbody = document.getElementById('tabelaUsuarios');
+
+            if (usuarios.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="icon">👥</div>
+                            <h3>Nenhum usuário cadastrado</h3>
+                            <p>Os usuários aparecerão aqui quando se cadastrarem no sistema</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = usuarios.map(usuario => `
+                <tr>
+                    <td>${usuario.nome}</td>
+                    <td>${usuario.cpf}</td>
+                    <td>${usuario.telefone}</td>
+                    <td>${usuario.email}</td>
+                    <td>${new Date(usuario.dataCadastro).toLocaleDateString('pt-BR')}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="verDetalhesUsuario('${usuario.id}')">
+                            Ver Detalhes
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Função para ver detalhes do usuário
+        function verDetalhesUsuario(usuarioId) {
+            const usuarios = carregarDados('usuarios') || [];
+            const usuario = usuarios.find(u => u.id === usuarioId);
+
+            if (!usuario) {
+                alert('Usuário não encontrado');
+                return;
+            }
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <p>${usuario.nome}</p>
+                </div>
+                <div class="form-group">
+                    <label>CPF</label>
+                    <p>${usuario.cpf}</p>
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <p>${usuario.telefone}</p>
+                </div>
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <p>${usuario.email}</p>
+                </div>
+                <div class="form-group">
+                    <label>Data de Cadastro</label>
+                    <p>${new Date(usuario.dataCadastro).toLocaleString('pt-BR')}</p>
+                </div>
+            `;
+
+            document.getElementById('modalLance').classList.add('active');
+        }
+
+        // ========================================
+        // FUNÇÕES DE LANCES
+        // ========================================
+
+        // Função para atualizar tabela de lances
+        function atualizarTabelaLances(lances) {
+            const tbody = document.getElementById('tabelaLances');
+
+            if (lances.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div class="icon">💰</div>
+                            <h3>Nenhum lance realizado</h3>
+                            <p>Os lances aparecerão aqui quando os usuários começarem a participar</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = lances.map(lance => `
+                <tr>
+                    <td>${lance.id}</td>
+                    <td>${lance.usuarioNome}</td>
+                    <td>${lance.veiculo}</td>
+                    <td>R$ ${lance.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                    <td>
+                        <span class="badge ${lance.status === 'arrematado' ? 'badge-success' : lance.status === 'pendente' ? 'badge-warning' : 'badge-info'}">
+                            ${lance.status === 'arrematado' ? 'Arrematado' : lance.status === 'pendente' ? 'Pendente' : 'Realizado'}
+                        </span>
+                    </td>
+                    <td>${new Date(lance.data).toLocaleDateString('pt-BR')}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="verDetalhesLance('${lance.id}')">
+                            Ver Detalhes
+                        </button>
+                        ${lance.status !== 'arrematado' ? `
+                            <button class="btn btn-success" onclick="arrematarLance('${lance.id}')">
+                                Arrematar
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Função para ver detalhes do lance
+        function verDetalhesLance(lanceId) {
+            const lances = carregarDados('lances') || [];
+            const lance = lances.find(l => l.id === lanceId);
+
+            if (!lance) {
+                alert('Lance não encontrado');
+                return;
+            }
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="form-group">
+                    <label>ID do Lance</label>
+                    <p>${lance.id}</p>
+                </div>
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <p>${lance.usuarioNome}</p>
+                </div>
+                <div class="form-group">
+                    <label>Veículo</label>
+                    <p>${lance.veiculo}</p>
+                </div>
+                <div class="form-group">
+                    <label>Valor</label>
+                    <p>R$ ${lance.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <p>
+                        <span class="badge ${lance.status === 'arrematado' ? 'badge-success' : lance.status === 'pendente' ? 'badge-warning' : 'badge-info'}">
+                            ${lance.status === 'arrematado' ? 'Arrematado' : lance.status === 'pendente' ? 'Pendente' : 'Realizado'}
+                        </span>
+                    </p>
+                </div>
+                <div class="form-group">
+                    <label>Data</label>
+                    <p>${new Date(lance.data).toLocaleString('pt-BR')}</p>
+                </div>
+                ${lance.status === 'arrematado' ? `
+                    <div class="payment-info">
+                        <h3>💳 Instruções de Pagamento via TED</h3>
+                        <p><strong>Valor a pagar:</strong> R$ ${lance.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                        <p><strong>Titular:</strong> ${dadosBancarios.titular || 'Não configurado'}</p>
+                        <p><strong>Banco:</strong> ${dadosBancarios.banco || 'Não configurado'}</p>
+                        <p><strong>Agência:</strong> ${dadosBancarios.agencia || 'Não configurado'}</p>
+                        <p><strong>Conta:</strong> ${dadosBancarios.conta || 'Não configurado'}</p>
+                        <p><strong>CPF/CNPJ:</strong> ${dadosBancarios.cpfCnpj || 'Não configurado'}</p>
+                        <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                            <strong>⚠️ Instruções:</strong><br>
+                            1. Acesse seu internet banking<br>
+                            2. Faça uma transferência TED<br>
+                            3. Use os dados bancários acima<br>
+                            4. Valor: R$ ${lance.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}<br>
+                            5. Envie o comprovante para confirmação
+                        </p>
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('modalLance').classList.add('active');
+        }
+
+        // Função para arrematar lance
+        function arrematarLance(lanceId) {
+            if (!confirm('Tem certeza que deseja arrematar este lance?')) {
+                return;
+            }
+
+            const lances = carregarDados('lances') || [];
+            const lanceIndex = lances.findIndex(l => l.id === lanceId);
+
+            if (lanceIndex === -1) {
+                alert('Lance não encontrado');
+                return;
+            }
+
+            lances[lanceIndex].status = 'arrematado';
+            salvarDados('lances', lances);
+
+            atualizarTabelaLances(lances);
+            atualizarDashboard(lances, carregarDados('usuarios') || []);
+            atualizarPagamentos(lances);
+
+            alert('Lance arrematado com sucesso!');
+        }
+
+        // ========================================
+        // FUNÇÕES DE PAGAMENTOS
+        // ========================================
+
+        // Função para atualizar pagamentos
+        function atualizarPagamentos(lances) {
+            const tbody = document.getElementById('tabelaPagamentos');
+            const lancesArrematados = lances.filter(l => l.status === 'arrematado');
+
+            if (lancesArrematados.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="icon">💳</div>
+                            <h3>Nenhum pagamento pendente</h3>
+                            <p>Os pagamentos aparecerão aqui quando houver lances arrematados</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = lancesArrematados.map(lance => `
+                <tr>
+                    <td>${lance.usuarioNome}</td>
+                    <td>${lance.veiculo}</td>
+                    <td>R$ ${lance.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                    <td>
+                        <span class="badge badge-warning">Aguardando Pagamento</span>
+                    </td>
+                    <td>${new Date(lance.data).toLocaleDateString('pt-BR')}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="verDetalhesLance('${lance.id}')">
+                            Ver Instruções
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Função para preencher formulário bancário
+        function preencherFormularioBancario() {
+            document.getElementById('titular').value = dadosBancarios.titular || '';
+            document.getElementById('cpfCnpj').value = dadosBancarios.cpfCnpj || '';
+            document.getElementById('banco').value = dadosBancarios.banco || '';
+            document.getElementById('agencia').value = dadosBancarios.agencia || '';
+            document.getElementById('conta').value = dadosBancarios.conta || '';
+        }
+
+        // ========================================
+        // FUNÇÕES DO DASHBOARD
+        // ========================================
+
+        // Função para atualizar dashboard
+        function atualizarDashboard(lances, usuarios) {
+            // Total de usuários
+            document.getElementById('totalUsuarios').textContent = usuarios.length;
+
+            // Total de lances
+            document.getElementById('totalLances').textContent = lances.length;
+
+            // Lances arrematados
+            const lancesArrematados = lances.filter(l => l.status === 'arrematado');
+            document.getElementById('totalArrematados').textContent = lancesArrematados.length;
+
+            // Valor total em lances
+            const valorTotal = lances.reduce((total, lance) => total + lance.valor, 0);
+            document.getElementById('totalValor').textContent = `R$ ${valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+            // Atualizar últimos lances
+            const tbody = document.getElementById('tabelaUltimosLances');
+            const ultimosLances = lances.slice(-5).reverse();
+
+            if (ultimosLances.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="icon">📭</div>
+                            <h3>Nenhum lance realizado</h3>
+                            <p>Os lances aparecerão aqui quando os usuários começarem a participar</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = ultimosLances.map(lance => `
+                <tr>
+                    <td>${lance.usuarioNome}</td>
+                    <td>${lance.veiculo}</td>
+                    <td>R$ ${lance.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                    <td>
+                        <span class="badge ${lance.status === 'arrematado' ? 'badge-success' : lance.status === 'pendente' ? 'badge-warning' : 'badge-info'}">
+                            ${lance.status === 'arrematado' ? 'Arrematado' : lance.status === 'pendente' ? 'Pendente' : 'Realizado'}
+                        </span>
+                    </td>
+                    <td>${new Date(lance.data).toLocaleDateString('pt-BR')}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========================================
+        // FUNÇÕES DE MODAL
+        // ========================================
+
+        // Função para fechar modal
+        function closeModal() {
+            document.getElementById('modalLance').classList.remove('active');
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalLance');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // ========================================
+        // FUNÇÕES DE AUTENTICAÇÃO
+        // ========================================
+
+        // Função para fazer logout
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.removeItem('adminSession');
+                localStorage.removeItem('vip_logado');
+                localStorage.removeItem('vip_nickname');
+                localStorage.removeItem('vip_admin');
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        // Função para verificar autenticação
+        function verificarAutenticacao() {
+            const adminSession = localStorage.getItem('adminSession');
+            if (!adminSession) {
+                window.location.href = 'admin-login.html';
+                return false;
+            }
+
+            const session = JSON.parse(adminSession);
+            if (!session.isAdmin) {
+                window.location.href = 'admin-login.html';
+                return false;
+            }
+
+            return true;
+        }
+
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+
+        // Formulário de dados bancários
+        document.getElementById('formDadosBancarios').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            dadosBancarios = {
+                titular: document.getElementById('titular').value,
+                cpfCnpj: document.getElementById('cpfCnpj').value,
+                banco: document.getElementById('banco').value,
+                agencia: document.getElementById('agencia').value,
+                conta: document.getElementById('conta').value
+            };
+
+            salvarDados('dadosBancarios', dadosBancarios);
+
+            const alert = document.getElementById('alertPagamento');
+            alert.textContent = '✅ Dados bancários salvos com sucesso!';
+            alert.classList.add('show');
+
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3000);
+        });
+
+        // Formulário de configurações
+        document.getElementById('formConfiguracoes').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const novoEmail = document.getElementById('novoEmail').value;
+            const novaSenha = document.getElementById('novaSenha').value;
+            const confirmarSenha = document.getElementById('confirmarSenha').value;
+
+            if (novaSenha && novaSenha !== confirmarSenha) {
+                alert('As senhas não coincidem');
+                return;
+            }
+
+            if (novoEmail) {
+                adminCredentials.email = novoEmail;
+            }
+
+            if (novaSenha) {
+                adminCredentials.senha = novaSenha;
+            }
+
+            salvarDados('adminCredentials', adminCredentials);
+
+            alert('✅ Configurações salvas com sucesso!');
+
+            // Limpar formulário
+            document.getElementById('novoEmail').value = '';
+            document.getElementById('novaSenha').value = '';
+            document.getElementById('confirmarSenha').value = '';
+        });
+
+        // ========================================
+        // INICIALIZAÇÃO
+        // ========================================
+
+        // Verificar autenticação ao carregar a página
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!verificarAutenticacao()) {
+                return;
+            }
+
+            // Atualizar e-mail do administrador na interface
+            const adminSession = JSON.parse(localStorage.getItem('adminSession'));
+            document.getElementById('adminEmail').textContent = adminSession.email;
+
+            // Inicializar dados
+            inicializarDados();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="faviconvpi.webp" />
+  <link rel="apple-touch-icon" sizes="180x180" href="faviconvpi.webp">
+  <title>Favoritos - VIP Leilões</title>
+  <meta name="description" content="Seus veículos favoritos no VIP Leilões" />
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="favoritos.html" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body { background: #f3f4f6; }
+    
+    /* Classes de autenticação */
+    .hidden-auth { display: none !important; }
+    .flex-auth { display: flex !important; }
+
+    /* Dropdown de perfil */
+    .user-dropdown { position: relative; }
+    .dropdown-menu { 
+      position: absolute; 
+      top: 100%; 
+      right: 0; 
+      margin-top: 8px; 
+      background: white; 
+      border-radius: 12px; 
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      min-width: 200px;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      color: #1E3A8A;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .dropdown-item:hover {
+      background: #00C3FF;
+      color: white;
+    }
+    .dropdown-item:hover svg {
+      color: white;
+    }
+    .dropdown-item svg { width: 18px; height: 18px; }
+    .dropdown-item.sair {
+      color: #dc2626;
+      border-top: 1px solid #e5e7eb;
+    }
+    .dropdown-item.sair:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+    .user-profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00C3FF 0%, #1E3A8A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .user-avatar svg { width: 20px; height: 20px; }
+    .user-info { display: flex; flex-direction: column; }
+    .user-info .label { font-size: 11px; color: #6b7280; }
+    .user-info .nickname { font-weight: 600; color: #1E3A8A; font-size: 14px; }
+
+    /* Mobile auth styles */
+    .mobile-auth-section { background: #f0f9ff; padding: 16px; border-radius: 12px; margin-bottom: 12px; }
+    .mobile-auth-section .connected-label { font-size: 11px; color: #6b7280; margin-bottom: 2px; }
+    .mobile-auth-section .nickname { font-weight: 700; color: #1E3A8A; font-size: 18px; margin-bottom: 0; }
+    .mobile-auth-section .user-avatar {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      background-color: #1E3A8A;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-auth-section .user-avatar svg {
+      width: 24px;
+      height: 24px;
+      color: white;
+    }
+    .mobile-auth-section .user-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .mobile-menu-items { display: flex; flex-direction: column; gap: 0; }
+    .mobile-menu-items a, .mobile-menu-items button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1E3A8A;
+      font-weight: 600;
+      padding: 12px 8px;
+      transition: all 0.2s ease;
+      border-bottom: 1px solid #e5e7eb;
+      text-decoration: none;
+    }
+    .mobile-menu-items a:last-child, .mobile-menu-items button:last-child { border-bottom: none; }
+    .mobile-menu-items a:hover, .mobile-menu-items button:hover { 
+      color: #00C3FF;
+      background: transparent;
+      padding-left: 12px;
+    }
+    .mobile-menu-items button.sair:hover {
+      background: #dc2626;
+      color: white;
+      padding-left: 8px;
+    }
+    .mobile-menu-items button.sair { color: #dc2626; border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 4px; border-bottom: none; }
+    .mobile-menu-items svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .search-icon { background-color: #e5e7eb; border-radius: 9999px; padding: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.3s; }
+    .search-icon:hover { background-color: #d1d5db; }
+    .btn-cadastro svg { transition: all 0.3s ease; }
+    .btn-cadastro:hover svg { stroke: #73C2FB; fill: #73C2FB; }
+    
+    .page-header { background: linear-gradient(135deg, #1E3A8A 0%, #00C3FF 100%); color: white; padding: 40px 20px; text-align: center; }
+    .page-header h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; }
+    .page-header p { opacity: 0.9; font-size: 1.1rem; }
+    
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .vehicle-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .vehicle-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+    .vehicle-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #1E3A8A 0%, #00C3FF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+    }
+    .vehicle-info { padding: 20px; }
+    .vehicle-title { font-size: 1.2rem; font-weight: 700; color: #1E3A8A; margin-bottom: 8px; }
+    .vehicle-details { color: #6b7280; font-size: 0.9rem; margin-bottom: 12px; }
+    .vehicle-price { font-size: 1.3rem; font-weight: 700; color: #00C3FF; }
+    .vehicle-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .btn-action {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-lance { background: #1E3A8A; color: white; }
+    .btn-lance:hover { background: #00C3FF; }
+    .btn-remove { background: #fee2e2; color: #dc2626; }
+    .btn-remove:hover { background: #dc2626; color: white; }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6b7280;
+    }
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+      color: #d1d5db;
+    }
+    .empty-state h2 { color: #1E3A8A; margin-bottom: 10px; }
+    .empty-state p { margin-bottom: 20px; }
+    .empty-state a {
+      display: inline-block;
+      background: #00C3FF;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav id="main-nav" class="bg-white shadow-md py-1 px-6 flex items-center justify-between relative">
+    <div class="flex items-center space-x-6">
+      <a href="pagina-inicial.html">
+        <svg width="54" height="56" viewBox="0 0 54 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11.8839 42.3523H11.4906C11.3852 42.3523 11.2998 42.4378 11.2998 42.5432V51.1504C11.2998 51.2559 11.3852 51.3413 11.4906 51.3413H11.8839C11.9893 51.3413 12.0748 51.2559 12.0748 51.1504V42.5432C12.0748 42.4378 11.9893 42.3523 11.8839 42.3523Z" fill="#071B2D"/>
+          <path d="M30.9416 38.187C30.9416 38.7208 30.5208 39.1572 30.0026 39.1572H24.9801C24.4618 39.1572 24.041 38.7247 24.041 38.187V17.7424C24.041 17.2047 24.4618 16.7722 24.9801 16.7722H30.0026C30.5208 16.7722 30.9416 17.2047 30.9416 17.7424V38.187Z" fill="#071B2D"/>
+          <path d="M50.5136 19.3478C48.881 17.8476 46.7263 16.8891 44.0572 16.8151C42.4363 16.7722 39.4867 16.7722 39.401 16.7722L34.3785 16.8307C33.8603 16.8307 33.4395 17.2632 33.4395 17.8009V38.2454C33.43952 33. 38.7798603 39.2156 34.3785 39.2156L39.0036 39.2741C39.5218 39.2741 39.9426 38.8416 39.9426 38.3039V34.3568C40.0322 34.1308 40.2582 34.0139 40.6284 34.0139C41.0803 34.0139 42.3818 34.0529 43.2896 34.084C46.0483 34.1893 49.3369 33.3126 50.8682 31.6332C52.2982 30.0473 53.0151 27.9744 53.0151 25.4145C53.0151 22.8545 52.1813 20.8985 50.5136 19.3517" fill="#071B2D"/>
+        </svg>
+      </a>
+      
+      <ul class="hidden md:flex items-center space-x-7 font-medium text-gray-700">
+        <li><a href="pagina-inicial.html" class="hover:text-blue-900">Início</a></li>
+        <li><a href="#" class="hover:text-blue-900">Agenda</a></li>
+        <li><a href="#" class="hover:text-blue-900">Como Comprar</a></li>
+        <li><a href="#" class="hover:text-blue-900">Quero Vender</a></li>
+        <li><a href="#" class="hover:text-blue-900">Serviços</a></li>
+        <li><a href="#" class="hover:text-blue-900">Blog</a></li>
+        <li><a href="#" class="hover:text-blue-900">Quem Somos</a></li>
+      </ul>
+    </div>
+
+    <!-- SEARCH ICON (DESKTOP) - Always visible -->
+    <div class="hidden md:flex items-center" id="desktop-search-icon">
+      <a href="pesquisa.html" class="search-icon mr-3" aria-label="Pesquisar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-700">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+      </a>
+    </div>
+
+    <!-- Desktop Auth Buttons -->
+    <div class="hidden md:flex items-center space-x-4" id="desk-auth-btns">
+      <a href="cadastro.html" class="btn-cadastro px-4 py-2 border border-blue-900 text-blue-900 rounded-full font-semibold hover:bg-blue-900 hover:text-white transition flex items-center gap-2">
+        <img width="24" height="24" src="https://img.icons8.com/color/48/checked-identification-documents.png" alt="Cadastro"/>
+        Cadastre-se
+      </a>
+      <a href="entrar.html" class="btn-cadastro px-4 py-2 border border-blue-900 text-blue-900 rounded-full font-semibold hover:bg-blue-900 hover:text-white transition flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24" fill="none">
+          <path d="M10.2773 11C10.5535 11 10.7773 10.7761 10.7773 10.5V9.04031C10.7773 8.62106 11.2623 8.38797 11.5897 8.64988L15.2893 11.6096C15.5395 11.8097 15.5395 12.1903 15.2893 12.3904L11.5897 15.3501C11.2623 15.612 10.7773 15.3789 10.7773 14.9597V13.5C10.7773 13.2239 10.5535 13 10.2773 13H2.27734C2.0012 13 1.77734 12.7761 1.77734 12.5V11.5C1.77734 11.2239 2.0012 11 2.27734 11H10.2773Z" fill="#07C3FF" />
+          <path d="M3.46161 15.6425C3.3386 15.3281 3.57883 15 3.91644 15H5.02273C5.22623 15 5.4081 15.124 5.49252 15.3091C6.21304 16.8895 7.4299 18.1957 8.96247 19.0259C10.5939 19.9097 12.4817 20.1991 14.3029 19.8447C16.1241 19.4904 17.7657 18.5142 18.9467 17.0832C20.1277 15.6523 20.7748 13.8554 20.7774 12C20.7784 10.1427 20.1331 8.34283 18.9523 6.90922C17.7714 5.47561 16.1285 4.49756 14.3053 4.14281C12.4822 3.78807 10.5924 4.07874 8.96013 4.96498C7.42686 5.79746 6.21056 7.10673 5.49222 8.68996C5.40799 8.8756 5.22589 9 5.02203 9H3.91644C3.57883 9 3.3386 8.67193 3.46161 8.35753C4.91761 4.63597 8.53937 2 12.7774 2C18.3004 2 22.7774 6.477 22.7774 12C22.7774 17.523 18.3004 22 12.7774 22C8.53937 22 4.91761 19.364 3.46161 15.6425Z" fill="#A9A9A9" />
+        </svg>
+        Login
+      </a>
+    </div>
+
+    <!-- Desktop User Profile -->
+    <div class="hidden md:flex items-center space-x-4 hidden-auth" id="desk-user-profile">
+      <div class="user-dropdown">
+        <div class="user-profile-btn" id="desktop-profile-btn">
+          <div class="user-avatar">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </div>
+          <div class="user-info">
+            <span class="label">Você está conectado com</span>
+            <span class="nickname" id="desk-nickname">Usuário</span>
+          </div>
+        </div>
+        <div class="dropdown-menu hidden" id="desktop-dropdown">
+          <a href="meus-dados.html" class="dropdown-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            Meus dados
+          </a>
+          <a href="favoritos.html" class="dropdown-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+            Favoritos
+          </a>
+          <a href="minhas-compras.html" class="dropdown-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            </svg>
+            Minhas compras
+          </a>
+          <button onclick="logout()" class="dropdown-item sair w-full text-left">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+            </svg>
+            Sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="flex items-center md:hidden space-x-3">
+      <button id="menu-btn" class="focus:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7 text-gray-800">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-white shadow-lg border-t border-gray-200 z-50">
+      <div class="flex flex-col p-4 space-y-4 text-blue-900 font-semibold">
+        <div id="mobile-auth-section">
+          <div id="mobile-auth-btns">
+            <a href="cadastro.html" class="btn-cadastro border border-blue-900 text-blue-900 rounded-full py-2 hover:bg-blue-900 hover:text-white transition flex items-center justify-center gap-2">
+              <img width="24" height="24" src="https://img.icons8.com/color/48/checked-identification-documents.png" alt="Cadastro"/>
+              Cadastre-se
+            </a>
+            <a href="entrar.html" class="btn-cadastro border border-blue-900 text-blue-900 rounded-full py-2 hover:bg-blue-900 hover:text-white transition flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24" fill="none">
+                <path d="M10.2773 11C10.5535 11 10.7773 10.7761 10.7773 10.5V9.04031C10.7773 8.62106 11.2623 8.38797 11.5897 8.64988L15.2893 11.6096C15.5395 11.8097 15.5395 12.1903 15.2893 12.3904L11.5897 15.3501C11.2623 15.612 10.7773 15.3789 10.7773 14.9597V13.5C10.7773 13.2239 10.5535 13 10.2773 13H2.27734C2.0012 13 1.77734 12.7761 1.77734 12.5V11.5C1.77734 11.2239 2.0012 11 2.27734 11H10.2773Z" fill="#07C3FF" />
+              </svg>
+              Login
+            </a>
+          </div>
+          
+          <div id="mobile-user-profile" class="hidden-auth">
+            <div class="mobile-auth-section">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <div class="user-avatar">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="connected-label">Conectado com</p>
+                  <p class="nickname" id="mobile-nickname">Usuário</p>
+                </div>
+              </div>
+              <div class="mobile-menu-items">
+                <a href="meus-dados.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                  Meus dados
+                </a>
+                <a href="favoritos.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+                  </svg>
+                  Favoritos
+                </a>
+                <a href="minhas-compras.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                  Minhas compras
+                </a>
+                <button onclick="logout()" class="sair w-full text-left">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                  </svg>
+                  Sair
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <hr class="border-gray-300" />
+        <a href="pagina-inicial.html" class="hover:text-blue-800">Início</a>
+        <a href="#" class="hover:text-blue-800">Agenda</a>
+        <a href="#" class="hover:text-blue-800">Como Comprar</a>
+        <a href="#" class="hover:text-blue-800">Quero Vender</a>
+        <a href="#" class="hover:text-blue-800">Serviços</a>
+        <a href="#" class="hover:text-blue-800">Blog</a>
+        <a href="#" class="hover:text-blue-800">Quem Somos</a>
+        <a href="#" class="hover:text-blue-800">Fale Conosco</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>Meus Favoritos</h1>
+    <p>Os veículos que você salvou</p>
+  </div>
+
+  <!-- Favorites Content -->
+  <div id="favorites-container">
+    <!-- Content will be loaded dynamically -->
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white py-12 mt-12">
+    <div class="container mx-auto px-4 text-center">
+      <p class="text-gray-400">© 2026 VIP Leilões. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    // Auth elements
+    const dBtns = document.getElementById('desk-auth-btns');
+    const dProf = document.getElementById('desk-user-profile');
+    const dNickname = document.getElementById('desk-nickname');
+    const mBtns = document.getElementById('mobile-auth-btns');
+    const mProf = document.getElementById('mobile-user-profile');
+    const mNickname = document.getElementById('mobile-nickname');
+    const deskDropdown = document.getElementById('desktop-dropdown');
+    const deskProfileBtn = document.getElementById('desktop-profile-btn');
+
+    function checkLoginStatus() {
+      const isLoggedIn = localStorage.getItem('vip_logado') === 'true';
+      const nickname = localStorage.getItem('vip_nickname') || localStorage.getItem('vip_cadastro_apelido') || 'Usuário';
+      
+      if (isLoggedIn) {
+        updateInterface(true, nickname);
+      } else {
+        updateInterface(false);
+      }
+    }
+
+    function updateInterface(isLoggedIn, nickname = '') {
+      if (isLoggedIn) {
+        if (dBtns) { dBtns.classList.add('hidden-auth'); dBtns.classList.remove('md:flex'); }
+        if (dProf) { dProf.classList.remove('hidden-auth'); dProf.classList.add('md:flex'); }
+        if (dNickname) dNickname.textContent = nickname;
+        if (mBtns) mBtns.classList.add('hidden-auth');
+        if (mProf) mProf.classList.remove('hidden-auth');
+        if (mNickname) mNickname.textContent = nickname;
+      } else {
+        if (dBtns) { dBtns.classList.remove('hidden-auth'); dBtns.classList.add('md:flex'); }
+        if (dProf) { dProf.classList.add('hidden-auth'); dProf.classList.remove('md:flex'); }
+        if (mBtns) mBtns.classList.remove('hidden-auth');
+        if (mProf) mProf.classList.add('hidden-auth');
+      }
+    }
+
+    if (deskProfileBtn) {
+      deskProfileBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        deskDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', function(e) {
+        if (!deskProfileBtn.contains(e.target) && !deskDropdown.contains(e.target)) {
+          deskDropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    function logout() {
+      localStorage.setItem('vip_logado', 'false');
+      localStorage.removeItem('vip_nickname');
+      updateInterface(false);
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenu) mobileMenu.classList.add('hidden');
+      window.location.href = 'pagina-inicial.html';
+    }
+
+    // Load favorites
+    function loadFavorites() {
+      const favorites = JSON.parse(localStorage.getItem('vip_favorites') || '[]');
+      const container = document.getElementById('favorites-container');
+      
+      if (favorites.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+            <h2>Nenhum favorito ainda</h2>
+            <p>Explore nossos leilões e salve seus veículos favoritos!</p>
+            <a href="pagina-inicial.html">Ver Leilões</a>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div class="favorites-grid">';
+      favorites.forEach((vehicle, index) => {
+        const imageSrc = vehicle.image || '';
+        html += `
+          <div class="vehicle-card">
+            <div class="vehicle-image">
+              ${imageSrc ? `<img src="${imageSrc}" alt="${vehicle.name || 'Veículo'}" style="width:100%;height:100%;object-fit:cover;">` : '🚗'}
+            </div>
+            <div class="vehicle-info">
+              <div class="vehicle-title">${vehicle.name || 'Veículo'}</div>
+              <div class="vehicle-details">${vehicle.year || '2024'} • ${vehicle.km || '0'} km</div>
+              <div class="vehicle-price">R$ ${vehicle.price ? parseInt(vehicle.price).toLocaleString('pt-BR') : '0,00'}</div>
+              <div class="vehicle-actions">
+                <a href="${vehicle.link || '#'}" class="btn-action btn-lance">Dar Lance</a>
+                <button onclick="removeFavorite(${index})" class="btn-action btn-remove">Remover</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    function removeFavorite(index) {
+      const favorites = JSON.parse(localStorage.getItem('vip_favorites') || '[]');
+      favorites.splice(index, 1);
+      localStorage.setItem('vip_favorites', JSON.stringify(favorites));
+      loadFavorites();
+    }
+
+    checkLoginStatus();
+    loadFavorites();
+  </script>
+</body>
+</html>
